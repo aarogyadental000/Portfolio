@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Maximize2,
+  X,
 } from "lucide-react";
 import type { GalleryImage } from "@/lib/gallery";
 import SectionHeading from "./SectionHeading";
@@ -124,6 +126,7 @@ function HomePreview({
 }) {
   const preview = images.slice(0, HOME_PREVIEW_LIMIT);
   const hasMore = images.length > preview.length;
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   return (
     <>
@@ -133,7 +136,12 @@ function HomePreview({
       >
         {preview.length === 0 && <EmptyGallery branchName={branchName} />}
         {preview.map((image, index) => (
-          <GalleryItem key={image.src} image={image} index={index} />
+          <GalleryItem
+            key={image.src}
+            image={image}
+            index={index}
+            onOpen={(i) => setLightboxIndex(i)}
+          />
         ))}
       </div>
 
@@ -144,6 +152,15 @@ function HomePreview({
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </ButtonLink>
         </div>
+      )}
+
+      {lightboxIndex !== null && (
+        <GalleryLightbox
+          images={preview}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={(i) => setLightboxIndex(i)}
+        />
       )}
     </>
   );
@@ -158,6 +175,7 @@ function GalleryGrid({
 }) {
   const perPage = usePerPage();
   const [page, setPage] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const pageCount = Math.max(1, Math.ceil(images.length / perPage));
   const current = Math.min(page, pageCount - 1);
@@ -180,7 +198,12 @@ function GalleryGrid({
       >
         {pageImages.length === 0 && <EmptyGallery branchName={branchName} />}
         {pageImages.map((image, index) => (
-          <GalleryItem key={image.src} image={image} index={index} />
+          <GalleryItem
+            key={image.src}
+            image={image}
+            index={index}
+            onOpen={(i) => setLightboxIndex(start + i)}
+          />
         ))}
       </div>
 
@@ -227,6 +250,15 @@ function GalleryGrid({
           </button>
         </nav>
       )}
+
+      {lightboxIndex !== null && (
+        <GalleryLightbox
+          images={images}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={(i) => setLightboxIndex(i)}
+        />
+      )}
     </>
   );
 }
@@ -234,11 +266,12 @@ function GalleryGrid({
 function GalleryItem({
   image,
   index,
+  onOpen,
 }: {
   image: GalleryImage;
   index: number;
+  onOpen: (index: number) => void;
 }) {
-  const fileName = image.src.split("/").pop() ?? image.src;
   const layoutClass =
     index === 0
       ? "md:col-span-2 md:row-span-2"
@@ -250,12 +283,11 @@ function GalleryItem({
     <div
       className={`group relative h-full overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${layoutClass}`}
     >
-      <a
-        href={image.src}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`View ${image.alt}`}
-        className="absolute inset-0 z-10"
+      <button
+        type="button"
+        onClick={() => onOpen(index)}
+        aria-label={`View photo: ${image.alt}`}
+        className="absolute inset-0 z-10 w-full cursor-pointer text-left"
       />
       <div className="relative aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
         <Image
@@ -272,11 +304,122 @@ function GalleryItem({
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-ink-950/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
-      <figcaption className="absolute inset-x-4 bottom-4 translate-y-1 text-sm font-medium text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-        {fileName}
-      </figcaption>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground shadow-md backdrop-blur opacity-0 transition-all duration-300 group-hover:opacity-100"
+      >
+        <Maximize2 className="h-4 w-4" />
+      </span>
+    </div>
+  );
+}
+
+function GalleryLightbox({
+  images,
+  index,
+  onClose,
+  onIndexChange,
+}: {
+  images: GalleryImage[];
+  index: number;
+  onClose: () => void;
+  onIndexChange: (next: number) => void;
+}) {
+  const current = images[index];
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") {
+        onIndexChange((index - 1 + images.length) % images.length);
+      }
+      if (e.key === "ArrowRight") {
+        onIndexChange((index + 1) % images.length);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [index, images.length, onClose, onIndexChange]);
+
+  if (!current) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo lightbox"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/90 p-4 backdrop-blur-md transition-opacity duration-300"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close image viewer"
+        className="absolute right-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+      >
+        <X className="h-6 w-6" aria-hidden="true" />
+      </button>
+
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onIndexChange((index - 1 + images.length) % images.length);
+            }}
+            aria-label="Previous photo"
+            className="absolute left-4 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
+            <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onIndexChange((index + 1) % images.length);
+            }}
+            aria-label="Next photo"
+            className="absolute right-4 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
+            <ChevronRight className="h-6 w-6" aria-hidden="true" />
+          </button>
+        </>
+      )}
+
+      <div
+        className="relative max-h-[85vh] max-w-[92vw] overflow-hidden rounded-2xl shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative aspect-[4/3] w-[88vw] max-w-4xl max-h-[75vh]">
+          <Image
+            src={current.src}
+            alt={current.alt}
+            fill
+            sizes="90vw"
+            className="object-contain"
+            priority
+          />
+        </div>
+        <div className="bg-ink-950/85 px-4 py-3 text-center text-xs text-white/80">
+          <span className="font-semibold text-white">
+            {index + 1} of {images.length}
+          </span>
+          {current.alt && (
+            <>
+              <span className="mx-2">•</span>
+              <span>{current.alt}</span>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

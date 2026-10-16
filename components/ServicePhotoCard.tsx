@@ -1,11 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Service } from "@/data/services";
 
 export default function ServicePhotoCard({ service }: { service: Service }) {
   const Icon = service.icon;
   return (
-    <a
+    <Link
       href={`/services/${service.slug}`}
       className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md md:flex-row"
     >
@@ -39,6 +40,6 @@ export default function ServicePhotoCard({ service }: { service: Service }) {
           />
         </span>
       </div>
-    </a>
+    </Link>
   );
 }

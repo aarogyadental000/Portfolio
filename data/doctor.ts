@@ -63,7 +63,7 @@ export const doctorsByBranch: Record<string, Doctor[]> = {
       experience: "1+ Years",
       bio: "Chetana Rai, DH is a Professional Dental Hygienist focused on preventive oral health and gentle clinical care. Specializing in professional scaling, dental cleaning, and periodontal health assessments, Chetana works closely with patients to maintain healthy gums and teeth through effective treatments and personalized hygiene education.",
       photoUrl: "/images/doctor/Chetanna.jpg",
-      photoAlt: "Dr. Chetana portrait",
+      photoAlt: "Chetana Rai, Professional Dental Hygienist portrait",
       hours: [
         { days: "Sunday", time: "9:00 AM – 6:00 PM" },
         { days: "Monday", time: "9:00 AM – 6:00 PM" },
@@ -99,7 +99,7 @@ export const doctorsByBranch: Record<string, Doctor[]> = {
       experience: "1+ Years",
       bio: "Sonu Moktan, DH is a Professional Dental Hygienist dedicated to preventive dentistry and comprehensive oral care. Specializing in professional scaling, dental prophylaxis, and periodontal assessments, Sonu empowers patients to achieve optimal oral health through thorough clinical treatments and clear hygiene guidance.",
       photoUrl: "/images/doctor/Sonuu.jpg",
-      photoAlt: "Dr. Sonu portrait",
+      photoAlt: "Sonu Moktan, Professional Dental Hygienist portrait",
       hours: [
         { days: "Sunday", time: "9:30 AM – 5:30 PM" },
         { days: "Monday", time: "9:30 AM – 5:30 PM" },
@@ -111,7 +111,7 @@ export const doctorsByBranch: Record<string, Doctor[]> = {
       ],
     },
   ],
-  "branch-2": [
+  boudha: [
     {
       name: "Dr. Puspadip Kharel",
       qualification: "BDS, MDS (RUHS), Jaipur, India",

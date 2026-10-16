@@ -68,7 +68,7 @@ Images live in `public/images/` (WebP).
 
 ### Gallery Photos
 
-The gallery auto-reads the folders `public/images/gallery/<branch-slug>/` (e.g. `gokarneshwor/`, `branch-2/`). Drop any `.jpg`, `.jpeg`, `.png`, `.webp` or `.avif` file into a branch folder to add it to that branch's gallery — no code changes needed. The home section shows a preview and links to the full paged gallery at `/gallery`. In production, rebuilt images updates on the next deploy.
+The gallery auto-reads the folders `public/images/gallery/<branch-slug>/` (e.g. `gokarneshwor/`, `boudha/`). Drop any `.jpg`, `.jpeg`, `.png`, `.webp` or `.avif` file into a branch folder to add it to that branch's gallery — no code changes needed. The home section shows a preview and links to the full paged gallery at `/gallery`. In production, rebuilt images updates on the next deploy.
 
 ### Multi-Branch Content
 

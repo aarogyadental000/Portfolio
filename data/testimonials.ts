@@ -33,7 +33,7 @@ export const testimonialsByBranch: Record<string, Testimonial[]> = {
   ],
   // TODO: Replace the placeholder reviews below with real reviews from the
   // second branch's Google Maps listing.
-  "branch-2": [
+  boudha: [
     {
       quote: "Got my braces done here and the whole experience has been smooth. The doctor explained every step and my teeth are already looking great. Very professional team at Boudha!",
       name: "Binita Tamang",

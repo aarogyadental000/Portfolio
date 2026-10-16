@@ -67,7 +67,7 @@ export const branches: Branch[] = [
       "Welcome to Aarogya Maxillofacial & Dental Care. Please choose the branch you would like to visit.",
   },
   {
-    slug: "branch-2",
+    slug: "boudha",
     name: "Aarogya Maxillofacial & Dental Care Pvt. Ltd.",
     shortName: "Boudha",
     address: "Boudha Main Road 44100",

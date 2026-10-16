@@ -16,7 +16,7 @@ export const heroSlidesByBranch: Record<string, HeroSlide[]> = {
     },
     
   ],
-  "branch-2": [
+  boudha: [
     {
       src: "/images/3.webp",
       alt: "Modern dental treatment room",

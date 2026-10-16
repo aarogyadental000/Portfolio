@@ -5,7 +5,7 @@ import { clinicInfo, siteUrl } from "@/lib/clinic";
 const ogImage = {
   url: "/images/clinic-bright.webp",
   width: 1920,
-  height: 1280,
+  height: 1440,
   alt: `${clinicInfo.name}, bright and modern dental clinic in ${clinicInfo.city}`,
 };
 

@@ -17,12 +17,18 @@ const fileNameCollator = new Intl.Collator(undefined, {
 const galleryFolderName = (branchSlug: string) =>
   path.join(process.cwd(), "public", "images", "gallery", branchSlug);
 
-function altFromFileName(fileName: string): string {
+function altFromFileName(fileName: string, branchSlug?: string): string {
+  const branch = branches.find((b) => b.slug === branchSlug);
+  const branchLabel = branch ? branch.shortName : "Clinic";
   const base = fileName.replace(/\.[^.]+$/, "");
-  return base
+  if (/^(img|dsc|image)?[-_]?\d+$/i.test(base)) {
+    return `Aarogya Dental Care ${branchLabel} branch treatment facility`;
+  }
+  const formatted = base
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (char) => char.toUpperCase())
     .trim();
+  return `${formatted} - Aarogya Dental Care (${branchLabel})`;
 }
 
 export async function readBranchGallery(
@@ -40,7 +46,7 @@ export async function readBranchGallery(
     .sort((a, b) => fileNameCollator.compare(a, b))
     .map((file) => ({
       src: `/images/gallery/${branchSlug}/${file}`,
-      alt: altFromFileName(file),
+      alt: altFromFileName(file, branchSlug),
     }));
 }
 

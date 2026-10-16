@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Menu, X, MapPin } from "lucide-react";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
@@ -44,12 +44,10 @@ const sectionTitles: Record<string, string> = {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { branch } = useBranch();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
-  const lastNavClick = useRef(0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -57,18 +55,6 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  const navigateOnDoubleClick = (route: string, event?: MouseEvent) => {
-    const now = Date.now();
-    if (now - lastNavClick.current < 300) {
-      lastNavClick.current = 0;
-      setOpen(false);
-      event?.preventDefault();
-      router.push(route);
-    } else {
-      lastNavClick.current = now;
-    }
-  };
 
   const isServicesRoute =
     pathname === "/services" || pathname.startsWith("/services/");
@@ -142,13 +128,6 @@ export default function Navbar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  onClick={
-                    item.label === "Services"
-                      ? (event) => navigateOnDoubleClick("/services", event)
-                      : item.label === "Gallery"
-                        ? (event) => navigateOnDoubleClick("/gallery", event)
-                        : undefined
-                  }
                   aria-current={isActive ? "true" : undefined}
                   className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                     isActive
@@ -207,13 +186,7 @@ export default function Navbar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={
-                      item.label === "Services"
-                        ? (event) => navigateOnDoubleClick("/services", event)
-                        : item.label === "Gallery"
-                          ? (event) => navigateOnDoubleClick("/gallery", event)
-                          : () => setOpen(false)
-                    }
+                    onClick={() => setOpen(false)}
                     aria-current={isActive ? "true" : undefined}
                     className={`flex items-center rounded-xl px-4 py-3.5 text-base font-medium transition-colors ${
                       isActive

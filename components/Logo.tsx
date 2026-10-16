@@ -29,6 +29,7 @@ export default function Logo() {
         alt={clinicInfo.name}
         width={354}
         height={354}
+        priority
         className="h-14 w-14 object-contain"
       />
       <span className="flex flex-col leading-tight">
