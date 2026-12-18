@@ -69,12 +69,12 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
   const isLeadActive = activeIndex === leadIndex;
 
   return (
-    <section id="doctor" className="relative overflow-hidden bg-secondary py-14 lg:py-20">
+    <section id="doctor" className="relative overflow-hidden bg-secondary py-16 lg:py-24">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-28 top-10 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-500/10"
       />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             eyebrow="Meet Your Dentist"
@@ -86,20 +86,20 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
         {/* Spotlight Stage */}
         <Reveal variant="zoom" delay={60}>
           <div className="mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-lg shadow-ink-950/5">
-            <div className="grid grid-cols-1 items-stretch md:grid-cols-[280px_1fr] lg:grid-cols-[310px_1fr]">
+            <div className="grid grid-cols-1 items-stretch md:grid-cols-[320px_1fr] lg:grid-cols-[370px_1fr]">
               {/* Spotlight Portrait (natural 4:5 ratio, zero text overlap) */}
               <button
                 type="button"
                 onClick={() => setShowPhoto(true)}
                 aria-label={`View ${doctor.name}'s photo`}
-                className="group relative aspect-[4/5] w-full overflow-hidden bg-muted md:aspect-auto md:min-h-[340px]"
+                className="group relative aspect-[4/5] w-full overflow-hidden bg-muted md:aspect-auto md:min-h-[410px]"
               >
                 <Image
                   key={doctor.photoUrl}
                   src={doctor.photoUrl}
                   alt={doctor.photoAlt}
                   fill
-                  sizes="(min-width: 1024px) 310px, (min-width: 768px) 280px, 100vw"
+                  sizes="(min-width: 1024px) 370px, (min-width: 768px) 320px, 100vw"
                   className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 animate-hero-fade"
                 />
                 <span
@@ -190,20 +190,18 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                 aria-selected={isSelected}
                 onClick={() => setActiveIndex(i)}
                 onMouseEnter={() => setActiveIndex(i)}
-                className={`group flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all duration-300 ${
-                  isLead ? "order-first sm:order-none" : ""
-                } ${
+                className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-300 ${
                   isSelected
                     ? "-translate-y-1 border-primary bg-card shadow-md shadow-brand-900/10 ring-2 ring-primary/20"
                     : "border-border bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-sm"
                 }`}
               >
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
                   <Image
                     src={item.photoUrl}
                     alt={item.photoAlt}
                     fill
-                    sizes="56px"
+                    sizes="64px"
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
