@@ -20,15 +20,15 @@ function SectionHeadingSkeleton() {
 
 export const DoctorCarousel = dynamic(() => import("./DoctorCarousel"), {
   loading: () => (
-    <section className="bg-secondary py-16 lg:py-24">
+    <section className="bg-secondary py-16 lg:py-22">
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
         <SectionHeadingSkeleton />
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:h-[500px] lg:gap-3">
+        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-6">
           {Array.from({ length: 5 }).map((_, i) => (
             <Skeleton
               key={i}
-              className={`min-h-[380px] w-full rounded-3xl lg:min-h-0 ${
-                i === 0 ? "sm:col-span-2 lg:flex-[2.8]" : "lg:flex-1"
+              className={`h-56 w-full rounded-3xl ${
+                i < 2 ? "lg:col-span-3" : "lg:col-span-2"
               }`}
             />
           ))}
