@@ -154,14 +154,12 @@ function HomePreview({
         </div>
       )}
 
-      {lightboxIndex !== null && (
-        <GalleryLightbox
-          images={preview}
-          index={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-          onIndexChange={(i) => setLightboxIndex(i)}
-        />
-      )}
+      <GalleryLightbox
+        images={preview}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onIndexChange={setLightboxIndex}
+      />
     </>
   );
 }
@@ -251,14 +249,12 @@ function GalleryGrid({
         </nav>
       )}
 
-      {lightboxIndex !== null && (
-        <GalleryLightbox
-          images={images}
-          index={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-          onIndexChange={(i) => setLightboxIndex(i)}
-        />
-      )}
+      <GalleryLightbox
+        images={images}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onIndexChange={setLightboxIndex}
+      />
     </>
   );
 }
@@ -323,26 +319,30 @@ function GalleryLightbox({
   onIndexChange,
 }: {
   images: GalleryImage[];
-  index: number;
+  index: number | null;
   onClose: () => void;
   onIndexChange: (next: number) => void;
 }) {
-  const current = images[index];
+  const current = index !== null ? images[index] : undefined;
+  const isOpen = current !== undefined && index !== null;
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      if (dialog.open) dialog.close();
-    };
-  }, []);
+    if (isOpen) {
+      if (!dialog.open) dialog.showModal();
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+    if (dialog.open) dialog.close();
+  }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
@@ -354,9 +354,7 @@ function GalleryLightbox({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [index, images.length, onIndexChange]);
-
-  if (!current) return null;
+  }, [isOpen, index, images.length, onIndexChange]);
 
   return (
     <dialog
@@ -366,70 +364,74 @@ function GalleryLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
       aria-label="Photo lightbox"
-      className="fixed inset-0 m-auto flex max-h-none max-w-none h-dvh w-screen items-center justify-center bg-transparent p-4 backdrop:bg-ink-950/90 backdrop:backdrop-blur-md"
+      className="fixed inset-0 m-auto hidden max-h-none max-w-none h-dvh w-screen items-center justify-center bg-transparent p-4 open:flex backdrop:bg-ink-950/90 backdrop:backdrop-blur-md"
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close image viewer"
-        className="absolute right-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-      >
-        <X className="h-6 w-6" aria-hidden="true" />
-      </button>
-
-      {images.length > 1 && (
+      {isOpen && (
         <>
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onIndexChange((index - 1 + images.length) % images.length);
-            }}
-            aria-label="Previous photo"
-            className="absolute left-4 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            onClick={onClose}
+            aria-label="Close image viewer"
+            className="absolute right-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
           >
-            <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onIndexChange((index + 1) % images.length);
-            }}
-            aria-label="Next photo"
-            className="absolute right-4 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-          >
-            <ChevronRight className="h-6 w-6" aria-hidden="true" />
-          </button>
-        </>
-      )}
 
-      <div
-        className="relative max-h-[85vh] max-w-[92vw] overflow-hidden rounded-2xl shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative aspect-[4/3] w-[88vw] max-w-4xl max-h-[75vh]">
-          <Image
-            src={current.src}
-            alt={current.alt}
-            fill
-            sizes="90vw"
-            className="object-contain"
-            loading="eager"
-          />
-        </div>
-        <div className="bg-ink-950/85 px-4 py-3 text-center text-xs text-white/80">
-          <span className="font-semibold text-white">
-            {index + 1} of {images.length}
-          </span>
-          {current.alt && (
+          {images.length > 1 && (
             <>
-              <span className="mx-2">•</span>
-              <span>{current.alt}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onIndexChange((index - 1 + images.length) % images.length);
+                }}
+                aria-label="Previous photo"
+                className="absolute left-4 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onIndexChange((index + 1) % images.length);
+                }}
+                aria-label="Next photo"
+                className="absolute right-4 top-1/2 z-50 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <ChevronRight className="h-6 w-6" aria-hidden="true" />
+              </button>
             </>
           )}
-        </div>
-      </div>
+
+          <div
+            className="relative max-h-[85vh] max-w-[92vw] overflow-hidden rounded-2xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative aspect-[4/3] w-[88vw] max-w-4xl max-h-[75vh]">
+              <Image
+                src={current.src}
+                alt={current.alt}
+                fill
+                sizes="90vw"
+                className="object-contain"
+                loading="eager"
+              />
+            </div>
+            <div className="bg-ink-950/85 px-4 py-3 text-center text-xs text-white/80">
+              <span className="font-semibold text-white">
+                {index + 1} of {images.length}
+              </span>
+              {current.alt && (
+                <>
+                  <span className="mx-2">•</span>
+                  <span>{current.alt}</span>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </dialog>
   );
 }
