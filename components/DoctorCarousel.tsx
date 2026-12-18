@@ -86,20 +86,21 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
         {/* Spotlight Stage */}
         <Reveal variant="zoom" delay={60}>
           <div className="mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-lg shadow-ink-950/5">
-            <div className="grid grid-cols-1 items-stretch md:grid-cols-[320px_1fr] lg:grid-cols-[370px_1fr]">
+            <div className="grid grid-cols-1 items-stretch md:grid-cols-[320px_1fr] lg:grid-cols-[380px_1fr]">
               {/* Spotlight Portrait (natural 4:5 ratio, zero text overlap) */}
               <button
                 type="button"
                 onClick={() => setShowPhoto(true)}
                 aria-label={`View ${doctor.name}'s photo`}
-                className="group relative aspect-[4/5] w-full overflow-hidden bg-muted md:aspect-auto md:min-h-[410px]"
+                className="group relative block aspect-[4/5] w-full overflow-hidden bg-muted md:h-full md:min-h-[420px]"
               >
                 <Image
                   key={doctor.photoUrl}
                   src={doctor.photoUrl}
                   alt={doctor.photoAlt}
                   fill
-                  sizes="(min-width: 1024px) 370px, (min-width: 768px) 320px, 100vw"
+                  loading="eager"
+                  sizes="(min-width: 1024px) 380px, (min-width: 768px) 320px, 100vw"
                   className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 animate-hero-fade"
                 />
                 <span
