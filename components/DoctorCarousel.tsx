@@ -80,7 +80,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
         <Reveal variant="zoom" delay={80}>
           <div
             onMouseLeave={() => setActiveCard(leadIndex)}
-            className={`mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:h-[500px] lg:flex-row lg:gap-3 ${
+            className={`mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:h-[520px] lg:flex-row lg:gap-3 ${
               doctors.length <= 3 ? "lg:mx-auto lg:max-w-6xl" : ""
             }`}
           >
@@ -92,15 +92,15 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                   key={item.photoUrl}
                   onMouseEnter={() => setActiveCard(i)}
                   onFocus={() => setActiveCard(i)}
-                  className={`group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-3xl border bg-ink-950 transition-[flex-grow,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:min-h-0 lg:min-w-0 ${
+                  className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-card transition-[flex-grow,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:min-w-0 ${
                     isLead ? "order-first sm:col-span-2 lg:order-none lg:col-span-1" : ""
                   } ${
                     isActive
-                      ? `${expandedFlex} border-brand-400/80 shadow-[0_24px_48px_-12px_rgba(3,105,161,0.38)]`
-                      : "lg:flex-1 border-white/15 shadow-lg shadow-ink-950/15"
+                      ? `${expandedFlex} border-primary/50 shadow-[0_24px_48px_-12px_rgba(3,105,161,0.28)]`
+                      : "lg:flex-1 border-border shadow-md shadow-ink-950/5"
                   }`}
                 >
-                  {/* Full-bleed portrait photo trigger */}
+                  {/* Portrait photo area (no text overlaying the photo) */}
                   <button
                     type="button"
                     onClick={() => {
@@ -108,7 +108,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                       setShowPhoto(true);
                     }}
                     aria-label={`View ${item.name}'s photo`}
-                    className="absolute inset-0 z-0 h-full w-full overflow-hidden"
+                    className="relative min-h-[260px] w-full flex-1 overflow-hidden bg-muted"
                   >
                     <Image
                       src={item.photoUrl}
@@ -122,74 +122,50 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                       className={`object-cover object-top transition-all duration-700 ease-out ${
                         isActive
                           ? "scale-[1.03] brightness-100 group-hover:scale-105"
-                          : "scale-100 lg:brightness-75 lg:saturate-90 group-hover:brightness-95"
+                          : "scale-100 lg:brightness-90 group-hover:brightness-100"
                       }`}
                     />
+
+                    {/* Diagonal light sheen sweep on active */}
+                    {isActive && (
+                      <span
+                        key={`sheen-${item.photoUrl}-${activeCard}`}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent animate-card-sheen"
+                      />
+                    )}
+
+                    {/* Top badges */}
+                    <span className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold text-white backdrop-blur-md transition-colors ${
+                          isLead
+                            ? "border-brand-300/60 bg-brand-700/90"
+                            : "border-white/20 bg-ink-950/60"
+                        }`}
+                      >
+                        <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-brand-200" aria-hidden="true" />
+                        {isLead ? `Lead • ${item.experience}` : item.experience}
+                      </span>
+
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-ink-950/55 text-white backdrop-blur-md transition-all duration-300 ${
+                          isActive ? "scale-100 opacity-100" : "scale-90 opacity-0"
+                        }`}
+                      >
+                        <Maximize2 className="h-4 w-4" />
+                      </span>
+                    </span>
                   </button>
 
-                  {/* Top brand glow bar on active card */}
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-brand-300 via-sky-200 to-brand-500 transition-opacity duration-500 ${
-                      isActive ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-
-                  {/* Diagonal light sheen sweep on active */}
-                  {isActive && (
-                    <div
-                      key={`sheen-${item.photoUrl}-${activeCard}`}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-card-sheen"
-                    />
-                  )}
-
-                  {/* Dark gradient scrim for legibility */}
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 ${
-                      isActive
-                        ? "bg-gradient-to-t from-ink-950/95 via-ink-950/45 to-ink-950/10"
-                        : "bg-gradient-to-t from-ink-950/95 via-ink-950/35 to-ink-950/15"
-                    }`}
-                  />
-
-                  {/* Top badges */}
-                  <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold text-white backdrop-blur-md transition-colors ${
-                        isLead
-                          ? "border-brand-300/60 bg-brand-700/85"
-                          : "border-white/20 bg-ink-950/60"
-                      }`}
-                    >
-                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-brand-200" aria-hidden="true" />
-                      {isLead ? `Lead • ${item.experience}` : item.experience}
-                    </span>
-
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-ink-950/55 text-white backdrop-blur-md transition-all duration-300 ${
-                        isActive ? "scale-100 opacity-100" : "scale-90 opacity-0"
-                      }`}
-                    >
-                      <Maximize2 className="h-4 w-4" />
-                    </span>
-                  </div>
-
-                  {/* Bottom details overlay */}
-                  <div
-                    className={`relative z-20 m-3 rounded-2xl border p-4 text-left backdrop-blur-md transition-all duration-500 ${
-                      isActive
-                        ? "border-brand-300/40 bg-ink-950/75"
-                        : "border-white/10 bg-ink-950/55"
-                    }`}
-                  >
-                    <span className="inline-block rounded-full bg-brand-400/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-brand-200">
+                  {/* Details panel below the photo */}
+                  <div className="shrink-0 border-t border-border bg-card p-4 text-left">
+                    <span className="inline-block rounded-full bg-accent/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
                       {item.specialization}
                     </span>
                     <h3
-                      className={`mt-1.5 font-bold tracking-tight text-white transition-all duration-300 ${
+                      className={`mt-1.5 font-bold tracking-tight text-foreground transition-all duration-300 ${
                         isActive ? "text-lg sm:text-xl" : "text-base"
                       }`}
                     >
@@ -204,10 +180,10 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                           : "mt-2 opacity-100 lg:mt-0 lg:max-h-0 lg:overflow-hidden lg:opacity-0"
                       }`}
                     >
-                      <p className="text-xs font-medium text-brand-200/90">
+                      <p className="text-xs font-medium text-accent">
                         {item.qualification}
                       </p>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/80">
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                         {item.bio}
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -218,7 +194,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                             setShowBio(true);
                           }}
                           aria-label={`Read ${item.name}'s bio`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-ink-950 shadow-sm transition-colors hover:bg-brand-100"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
                         >
                           Read Bio
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -231,7 +207,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                             setShowHours(true);
                           }}
                           aria-label={`View ${item.name}'s working hours`}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent"
                         >
                           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                           Hours
