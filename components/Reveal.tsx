@@ -6,12 +6,14 @@ type RevealProps = {
   children: ReactNode;
   className?: string;
   delay?: number;
+  variant?: "up" | "zoom";
 };
 
 export default function Reveal({
   children,
   className = "",
   delay = 0,
+  variant = "up",
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -34,12 +36,17 @@ export default function Reveal({
     return () => observer.disconnect();
   }, []);
 
+  const hiddenClass =
+    variant === "zoom"
+      ? "translate-y-8 scale-[0.95] opacity-0"
+      : "translate-y-6 opacity-0";
+
   return (
     <div
       ref={ref}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-      className={`reveal transition-all duration-700 ease-out ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+      className={`reveal transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? "translate-y-0 scale-100 opacity-100" : hiddenClass
       } ${className}`}
     >
       {children}

@@ -36,6 +36,16 @@
   --animate-twinkle: twinkle 1.4s ease-in-out infinite;
   --animate-shine: shine 3s linear infinite;
   --animate-pulse-ring: pulse-ring 2s ease-out infinite;
+  --animate-card-sheen: card-sheen 0.85s ease-out forwards;
+
+  @keyframes card-sheen {
+    from {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    to {
+      transform: translateX(220%) skewX(-18deg);
+    }
+  }
 
   @keyframes shine {
     0% {
