@@ -326,7 +326,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
           if (event.target === event.currentTarget) setShowBio(false);
         }}
         aria-labelledby="doctor-bio-title"
-        className="m-auto w-full max-w-md rounded-3xl border border-border bg-card p-6 text-foreground shadow-xl sm:p-8 backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-3xl border border-border bg-card p-6 text-foreground shadow-xl sm:p-8 backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -336,7 +336,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
             <div>
               <h2
                 id="doctor-bio-title"
-                className="font-semibold tracking-tight text-foreground"
+                className="text-lg font-semibold tracking-tight text-foreground"
               >
                 {doctor.name}
               </h2>
@@ -353,7 +353,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
           </button>
         </div>
 
-        <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-5 text-base leading-relaxed text-muted-foreground">
           {doctor.bio}
         </p>
 
