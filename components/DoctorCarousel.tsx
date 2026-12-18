@@ -193,8 +193,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                       src={item.photoUrl}
                       alt={item.photoAlt}
                       fill
-                      priority={i === 0}
-                      loading={i === 0 ? undefined : "lazy"}
+                      loading={i === 0 ? "eager" : "lazy"}
                       sizes="(min-width: 1024px) 40vw, 100vw"
                       aria-hidden={i !== index}
                       inert={i !== index || undefined}

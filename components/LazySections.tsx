@@ -22,19 +22,19 @@ export const DoctorCarousel = dynamic(() => import("./DoctorCarousel"), {
   loading: () => (
     <section className="bg-secondary py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeadingSkeleton />
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-2xl border border-border bg-card p-5"
-            >
-              <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
-              <Skeleton className="mt-4 h-5 w-2/3 rounded-full" />
-              <Skeleton className="mt-2 h-4 w-1/3 rounded-full" />
-              <Skeleton className="mt-4 h-10 w-full rounded-full" />
+        <div className="grid min-h-[32rem] items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
+          <Skeleton className="mx-auto aspect-[4/5] w-full max-w-md rounded-3xl lg:max-w-none" />
+          <div className="space-y-4">
+            <Skeleton className="h-3 w-32 rounded-full" />
+            <Skeleton className="h-9 w-64 rounded-full" />
+            <Skeleton className="h-6 w-40 rounded-full" />
+            <Skeleton className="h-24 w-full rounded-2xl" />
+            <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
+              <Skeleton className="h-28 rounded-2xl" />
+              <Skeleton className="h-28 rounded-2xl" />
+              <Skeleton className="h-28 rounded-2xl" />
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </section>

@@ -405,7 +405,7 @@ function GalleryLightbox({
             fill
             sizes="90vw"
             className="object-contain"
-            priority
+            loading="eager"
           />
         </div>
         <div className="bg-ink-950/85 px-4 py-3 text-center text-xs text-white/80">

@@ -37,15 +37,20 @@ export default function ContactForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [form, setForm] = useState(initialForm);
   const [highlighted, setHighlighted] = useState(false);
+  const [minDate, setMinDate] = useState<string | undefined>(undefined);
   const highlightTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const minTimer = window.setTimeout(() => setMinDate(localDate), 0);
+
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("service");
-    if (!slug) return;
+    if (!slug) return () => window.clearTimeout(minTimer);
 
     const service = getServiceBySlug(slug);
-    if (!service) return;
+    if (!service) return () => window.clearTimeout(minTimer);
 
     const timer = window.setTimeout(() => {
       setForm((current) => ({ ...current, service: service.title }));
@@ -58,6 +63,7 @@ export default function ContactForm() {
     }, 0);
 
     return () => {
+      window.clearTimeout(minTimer);
       window.clearTimeout(timer);
       window.clearTimeout(highlightTimer.current);
     };
@@ -198,7 +204,7 @@ export default function ContactForm() {
               name="date"
               type="date"
               required
-              min={new Date().toISOString().split("T")[0]}
+              min={minDate}
               value={form.date}
               onChange={handleChange}
               className={inputClasses}

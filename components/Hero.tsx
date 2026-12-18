@@ -30,8 +30,8 @@ export default function Hero() {
             src={heroBg.src}
             alt={heroBg.alt}
             fill
-            priority
-            sizes="(max-width: 768px) 100vw, 100vw"
+            preload
+            sizes="(min-width: 1024px) 42vw, 100vw"
             className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary via-secondary/60 to-background" />

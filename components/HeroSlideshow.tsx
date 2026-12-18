@@ -58,8 +58,7 @@ function Slideshow({ slides }: { slides: HeroSlide[] }) {
               src={slide.src}
               alt={slide.alt}
               fill
-              priority={i === 0}
-              loading={i === 0 ? undefined : "lazy"}
+              loading={i === 0 ? "eager" : "lazy"}
               sizes="(min-width: 1024px) 42vw, 100vw"
               aria-hidden={!active}
               inert={!active || undefined}
