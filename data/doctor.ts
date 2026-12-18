@@ -11,6 +11,7 @@ export type Doctor = {
   bio: string;
   photoUrl: string;
   photoAlt: string;
+  isLead?: boolean;
   hours: DoctorHours[];
 };
 
@@ -21,13 +22,13 @@ export const showDoctors = true;
 export const doctorsByBranch: Record<string, Doctor[]> = {
   gokarneshwor: [
     {
-      name: "Dr. Puspadip Kharel",
-      qualification: "BDS, MDS (RUHS), Jaipur, India",
-      specialization: "Maxillofacial Surgeon",
-      experience: "10+ Years",
-      bio: "Dr. Puspadip Kharel is a Consultant Oral & Maxillofacial Surgeon with over a decade of clinical excellence. Holding a BDS and MDS from RUHS, Jaipur, Dr. Kharel specializes in complex oral surgeries, facial trauma, TMJ disorders, and pathology. Trusted by thousands of patients, he has successfully completed over 500 dental implant procedures and more than 2,000 impaction surgeries with precision and dedicated care.",
-      photoUrl: "/images/doctor/Puspadip.webp",
-      photoAlt: "Dr. Puspadip Kharel portrait",
+      name: "Chetana Rai",
+      qualification: "Diploma in Dental Hygiene",
+      specialization: "Professional Dental Hygienist",
+      experience: "1+ Years",
+      bio: "Chetana Rai, DH is a Professional Dental Hygienist focused on preventive oral health and gentle clinical care. Specializing in professional scaling, dental cleaning, and periodontal health assessments, Chetana works closely with patients to maintain healthy gums and teeth through effective treatments and personalized hygiene education.",
+      photoUrl: "/images/doctor/Chetanna.webp",
+      photoAlt: "Chetana Rai, Professional Dental Hygienist portrait",
       hours: [
         { days: "Sunday", time: "9:00 AM – 6:00 PM" },
         { days: "Monday", time: "9:00 AM – 6:00 PM" },
@@ -57,13 +58,14 @@ export const doctorsByBranch: Record<string, Doctor[]> = {
       ],
     },
     {
-      name: "Chetana Rai",
-      qualification: "Diploma in Dental Hygiene",
-      specialization: "Professional Dental Hygienist",
-      experience: "1+ Years",
-      bio: "Chetana Rai, DH is a Professional Dental Hygienist focused on preventive oral health and gentle clinical care. Specializing in professional scaling, dental cleaning, and periodontal health assessments, Chetana works closely with patients to maintain healthy gums and teeth through effective treatments and personalized hygiene education.",
-      photoUrl: "/images/doctor/Chetanna.webp",
-      photoAlt: "Chetana Rai, Professional Dental Hygienist portrait",
+      name: "Dr. Puspadip Kharel",
+      qualification: "BDS, MDS (RUHS), Jaipur, India",
+      specialization: "Maxillofacial Surgeon",
+      experience: "10+ Years",
+      bio: "Dr. Puspadip Kharel is a Consultant Oral & Maxillofacial Surgeon with over a decade of clinical excellence. Holding a BDS and MDS from RUHS, Jaipur, Dr. Kharel specializes in complex oral surgeries, facial trauma, TMJ disorders, and pathology. Trusted by thousands of patients, he has successfully completed over 500 dental implant procedures and more than 2,000 impaction surgeries with precision and dedicated care.",
+      photoUrl: "/images/doctor/Puspadip.webp",
+      photoAlt: "Dr. Puspadip Kharel portrait",
+      isLead: true,
       hours: [
         { days: "Sunday", time: "9:00 AM – 6:00 PM" },
         { days: "Monday", time: "9:00 AM – 6:00 PM" },
@@ -113,24 +115,6 @@ export const doctorsByBranch: Record<string, Doctor[]> = {
   ],
   boudha: [
     {
-      name: "Dr. Puspadip Kharel",
-      qualification: "BDS, MDS (RUHS), Jaipur, India",
-      specialization: "Maxillofacial Surgeon",
-      experience: "10+ Years",
-      bio: "Dr. Puspadip Kharel is a Consultant Oral & Maxillofacial Surgeon with over a decade of clinical excellence. Holding a BDS and MDS from RUHS, Jaipur, Dr. Kharel specializes in complex oral surgeries, facial trauma, TMJ disorders, and pathology. Trusted by thousands of patients, he has successfully completed over 500 dental implant procedures and more than 2,000 impaction surgeries with precision and dedicated care.",
-      photoUrl: "/images/doctor/Puspadip.webp",
-      photoAlt: "Dr. Puspadip Kharel portrait",
-      hours: [
-        { days: "Sunday", time: "9:00 AM – 6:00 PM" },
-        { days: "Monday", time: "9:00 AM – 6:00 PM" },
-        { days: "Tuesday", time: "9:00 AM – 6:00 PM" },
-        { days: "Wednesday", time: "9:00 AM – 6:00 PM" },
-        { days: "Thursday", time: "9:00 AM – 6:00 PM" },
-        { days: "Friday", time: "3:00 PM – 8:00 PM" },
-        { days: "Saturday", time: "Closed" },
-      ],
-    },
-    {
       name: "Dr. Gita Khadka Kharel",
       qualification: "Bachelor of Dental Surgery (Kathmandu University)",
       specialization: "Dental Surgeon",
@@ -145,6 +129,25 @@ export const doctorsByBranch: Record<string, Doctor[]> = {
         { days: "Wednesday", time: "10:00 AM – 7:00 PM" },
         { days: "Thursday", time: "10:00 AM – 7:00 PM" },
         { days: "Friday", time: "2:00 PM – 7:00 PM" },
+        { days: "Saturday", time: "Closed" },
+      ],
+    },
+    {
+      name: "Dr. Puspadip Kharel",
+      qualification: "BDS, MDS (RUHS), Jaipur, India",
+      specialization: "Maxillofacial Surgeon",
+      experience: "10+ Years",
+      bio: "Dr. Puspadip Kharel is a Consultant Oral & Maxillofacial Surgeon with over a decade of clinical excellence. Holding a BDS and MDS from RUHS, Jaipur, Dr. Kharel specializes in complex oral surgeries, facial trauma, TMJ disorders, and pathology. Trusted by thousands of patients, he has successfully completed over 500 dental implant procedures and more than 2,000 impaction surgeries with precision and dedicated care.",
+      photoUrl: "/images/doctor/Puspadip.webp",
+      photoAlt: "Dr. Puspadip Kharel portrait",
+      isLead: true,
+      hours: [
+        { days: "Sunday", time: "9:00 AM – 6:00 PM" },
+        { days: "Monday", time: "9:00 AM – 6:00 PM" },
+        { days: "Tuesday", time: "9:00 AM – 6:00 PM" },
+        { days: "Wednesday", time: "9:00 AM – 6:00 PM" },
+        { days: "Thursday", time: "9:00 AM – 6:00 PM" },
+        { days: "Friday", time: "3:00 PM – 8:00 PM" },
         { days: "Saturday", time: "Closed" },
       ],
     },
