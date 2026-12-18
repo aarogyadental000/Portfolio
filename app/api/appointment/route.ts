@@ -15,6 +15,10 @@ export const runtime = "nodejs";
 const RATE_LIMIT = 5;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 
+const MAX_BODY_BYTES = 16_384;
+const MAX_BOOKING_DAYS_AHEAD = 365;
+const MIN_HUMAN_SUBMIT_MS = 1200;
+
 type AppointmentInput = {
   branch: string;
   name: string;
@@ -26,6 +30,10 @@ type AppointmentInput = {
 
 const branchNames = branches.map((branch) => branch.shortName);
 const serviceTitles = new Set(services.map((service) => service.title));
+
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n\t\u0000-\u001f\u007f]+/g, " ").trim();
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -48,7 +56,10 @@ function isValidFutureOrTodayDate(value: string): boolean {
   const yesterday = new Date();
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   yesterday.setUTCHours(0, 0, 0, 0);
-  return parsed >= yesterday;
+  const maxDate = new Date();
+  maxDate.setUTCDate(maxDate.getUTCDate() + MAX_BOOKING_DAYS_AHEAD);
+  maxDate.setUTCHours(23, 59, 59, 999);
+  return parsed >= yesterday && parsed <= maxDate;
 }
 
 function validate(input: Record<string, unknown>):
@@ -219,9 +230,25 @@ export async function POST(request: Request) {
     );
   }
 
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { success: false, message: "Request payload is too large." },
+      { status: 413 },
+    );
+  }
+
+  let rawBody: string;
   let body: unknown;
   try {
-    body = await request.json();
+    rawBody = await request.text();
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { success: false, message: "Request payload is too large." },
+        { status: 413 },
+      );
+    }
+    body = JSON.parse(rawBody);
   } catch {
     return NextResponse.json(
       { success: false, message: "Invalid request." },
@@ -229,7 +256,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (typeof body !== "object" || body === null) {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return NextResponse.json(
       { success: false, message: "Invalid request." },
       { status: 400 },
@@ -238,9 +265,18 @@ export async function POST(request: Request) {
 
   const input = body as Record<string, unknown>;
 
-  // Hidden honeypot checkbox: bots tick it, humans never see it. Silently
-  // accept so the bot does not learn anything.
-  if (input.botcheck === true || input.botcheck === "on") {
+  // Hidden honeypot & sub-human dwell check: bots tick/fill it or submit
+  // instantaneously. Silently accept so the bot does not learn anything.
+  const isBotFieldSet =
+    input.botcheck === true ||
+    input.botcheck === "on" ||
+    (typeof input.botcheck === "string" && input.botcheck.trim().length > 0);
+  const isTooFast =
+    typeof input.formStartedAt === "number" &&
+    Number.isFinite(input.formStartedAt) &&
+    Date.now() - input.formStartedAt < MIN_HUMAN_SUBMIT_MS;
+
+  if (isBotFieldSet || isTooFast) {
     return NextResponse.json({ success: true });
   }
 
@@ -287,18 +323,18 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: { name: clinicInfo.name, address: smtpUser },
       to: recipient,
-      subject: `🦷 New Appointment Request — ${result.data.name} (${result.data.branch})`,
+      subject: `🦷 New Appointment Request — ${sanitizeHeaderValue(result.data.name)} (${sanitizeHeaderValue(result.data.branch)})`,
       text: buildEmailText(result.data),
       html: buildEmailHtml(result.data),
     });
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[appointment] Failed to send email:", error);
-    // Persist the full validated request to the server logs so the clinic
-    // can recover it manually if the email provider is down.
+    const errorDetail =
+      error instanceof Error ? error.message : "Unknown transport error";
+    // Redact patient PII (name, phone, message) from server logs.
     console.error(
-      `[appointment] UNDELIVERED appointment request (recover manually): ${JSON.stringify(result.data)}`,
+      `[appointment] Failed to send email (branch=${result.data.branch}, service=${result.data.service}, date=${result.data.date}): ${errorDetail}`,
     );
     return NextResponse.json(
       {
