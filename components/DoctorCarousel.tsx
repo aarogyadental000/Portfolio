@@ -19,9 +19,8 @@ import SectionHeading from "./SectionHeading";
 export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
   const foundLead = doctors.findIndex((item) => item.isLead);
   const leadIndex = foundLead >= 0 ? foundLead : 0;
-  const [index, setIndex] = useState(leadIndex);
-  const [activeCard, setActiveCard] = useState(leadIndex);
-  const doctor = doctors[index];
+  const [activeIndex, setActiveIndex] = useState(leadIndex);
+  const doctor = doctors[activeIndex] ?? doctors[0];
   const [showHours, setShowHours] = useState(false);
   const hoursDialogRef = useRef<HTMLDialogElement>(null);
   const [showBio, setShowBio] = useState(false);
@@ -60,15 +59,22 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
     };
   }, [showHours, showBio, showPhoto]);
 
-  const expandedFlex = doctors.length <= 3 ? "lg:flex-[2.2]" : "lg:flex-[2.8]";
+  const dockGridClass =
+    doctors.length <= 3
+      ? "grid-cols-1 sm:grid-cols-3 max-w-3xl mx-auto"
+      : doctors.length === 4
+        ? "grid-cols-2 sm:grid-cols-4"
+        : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5";
+
+  const isLeadActive = activeIndex === leadIndex;
 
   return (
-    <section id="doctor" className="relative overflow-hidden bg-secondary py-16 lg:py-24">
+    <section id="doctor" className="relative overflow-hidden bg-secondary py-14 lg:py-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-28 top-10 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-500/10"
       />
-      <div className="relative mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             eyebrow="Meet Your Dentist"
@@ -77,149 +83,142 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
           />
         </Reveal>
 
-        <Reveal variant="zoom" delay={80}>
-          <div
-            onMouseLeave={() => setActiveCard(leadIndex)}
-            className={`mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:h-[520px] lg:flex-row lg:gap-3 ${
-              doctors.length <= 3 ? "lg:mx-auto lg:max-w-6xl" : ""
-            }`}
-          >
-            {doctors.map((item, i) => {
-              const isActive = activeCard === i;
-              const isLead = i === leadIndex;
-              return (
-                <article
-                  key={item.photoUrl}
-                  onMouseEnter={() => setActiveCard(i)}
-                  onFocus={() => setActiveCard(i)}
-                  className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-card transition-[flex-grow,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:min-w-0 ${
-                    isLead ? "order-first sm:col-span-2 lg:order-none lg:col-span-1" : ""
-                  } ${
-                    isActive
-                      ? `${expandedFlex} border-primary/50 shadow-[0_24px_48px_-12px_rgba(3,105,161,0.28)]`
-                      : "lg:flex-1 border-border shadow-md shadow-ink-950/5"
-                  }`}
-                >
-                  {/* Portrait photo area (no text overlaying the photo) */}
+        {/* Spotlight Stage */}
+        <Reveal variant="zoom" delay={60}>
+          <div className="mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-lg shadow-ink-950/5">
+            <div className="grid grid-cols-1 items-stretch md:grid-cols-[280px_1fr] lg:grid-cols-[310px_1fr]">
+              {/* Spotlight Portrait (natural 4:5 ratio, zero text overlap) */}
+              <button
+                type="button"
+                onClick={() => setShowPhoto(true)}
+                aria-label={`View ${doctor.name}'s photo`}
+                className="group relative aspect-[4/5] w-full overflow-hidden bg-muted md:aspect-auto md:min-h-[340px]"
+              >
+                <Image
+                  key={doctor.photoUrl}
+                  src={doctor.photoUrl}
+                  alt={doctor.photoAlt}
+                  fill
+                  sizes="(min-width: 1024px) 310px, (min-width: 768px) 280px, 100vw"
+                  className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 animate-hero-fade"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-card-sheen"
+                />
+                <span className="pointer-events-none absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-ink-950/55 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </button>
+
+              {/* Spotlight Details */}
+              <div
+                key={`info-${doctor.photoUrl}`}
+                aria-live="polite"
+                className="flex flex-col justify-between p-6 sm:p-8"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                      {doctor.specialization}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                        isLeadActive
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isLeadActive ? `Lead • ${doctor.experience}` : doctor.experience}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    {doctor.name}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-accent">
+                    {doctor.qualification}
+                  </p>
+
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {doctor.bio}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+                  <BookButton />
                   <button
                     type="button"
                     onClick={() => {
-                      setIndex(i);
-                      setShowPhoto(true);
+                      setHoursBackToBio(false);
+                      setShowHours(true);
                     }}
-                    aria-label={`View ${item.name}'s photo`}
-                    className="relative min-h-[260px] w-full flex-1 overflow-hidden bg-muted"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-all hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-sm"
                   >
-                    <Image
-                      src={item.photoUrl}
-                      alt={item.photoAlt}
-                      fill
-                      sizes={
-                        isActive
-                          ? "(min-width: 1024px) 38vw, 100vw"
-                          : "(min-width: 1024px) 18vw, (min-width: 640px) 50vw, 100vw"
-                      }
-                      className={`object-cover object-top transition-all duration-700 ease-out ${
-                        isActive
-                          ? "scale-[1.03] brightness-100 group-hover:scale-105"
-                          : "scale-100 lg:brightness-90 group-hover:brightness-100"
-                      }`}
-                    />
-
-                    {/* Diagonal light sheen sweep on active */}
-                    {isActive && (
-                      <span
-                        key={`sheen-${item.photoUrl}-${activeCard}`}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent animate-card-sheen"
-                      />
-                    )}
-
-                    {/* Top badges */}
-                    <span className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold text-white backdrop-blur-md transition-colors ${
-                          isLead
-                            ? "border-brand-300/60 bg-brand-700/90"
-                            : "border-white/20 bg-ink-950/60"
-                        }`}
-                      >
-                        <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-brand-200" aria-hidden="true" />
-                        {isLead ? `Lead • ${item.experience}` : item.experience}
-                      </span>
-
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-ink-950/55 text-white backdrop-blur-md transition-all duration-300 ${
-                          isActive ? "scale-100 opacity-100" : "scale-90 opacity-0"
-                        }`}
-                      >
-                        <Maximize2 className="h-4 w-4" />
-                      </span>
-                    </span>
+                    <Clock className="h-4 w-4" aria-hidden="true" />
+                    Working Hours
                   </button>
-
-                  {/* Details panel below the photo */}
-                  <div className="shrink-0 border-t border-border bg-card p-4 text-left">
-                    <span className="inline-block rounded-full bg-accent/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
-                      {item.specialization}
-                    </span>
-                    <h3
-                      className={`mt-1.5 font-bold tracking-tight text-foreground transition-all duration-300 ${
-                        isActive ? "text-lg sm:text-xl" : "text-base"
-                      }`}
-                    >
-                      {item.name}
-                    </h3>
-
-                    {/* Expanded bio & CTAs (always shown on < lg, smoothly revealed on lg active) */}
-                    <div
-                      className={`transition-all duration-300 ${
-                        isActive
-                          ? "mt-2 opacity-100 lg:delay-100"
-                          : "mt-2 opacity-100 lg:mt-0 lg:max-h-0 lg:overflow-hidden lg:opacity-0"
-                      }`}
-                    >
-                      <p className="text-xs font-medium text-accent">
-                        {item.qualification}
-                      </p>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                        {item.bio}
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIndex(i);
-                            setShowBio(true);
-                          }}
-                          aria-label={`Read ${item.name}'s bio`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-                        >
-                          Read Bio
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIndex(i);
-                            setHoursBackToBio(false);
-                            setShowHours(true);
-                          }}
-                          aria-label={`View ${item.name}'s working hours`}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent"
-                        >
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                          Hours
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+                  <button
+                    type="button"
+                    onClick={() => setShowBio(true)}
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-accent transition-colors hover:bg-muted"
+                  >
+                    Full Profile
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </Reveal>
+
+        {/* Bottom Selector Dock */}
+        <div
+          role="tablist"
+          aria-label="Select a specialist"
+          className={`mt-5 grid gap-3 ${dockGridClass}`}
+        >
+          {doctors.map((item, i) => {
+            const isSelected = activeIndex === i;
+            const isLead = i === leadIndex;
+            return (
+              <button
+                key={item.photoUrl}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveIndex(i)}
+                onMouseEnter={() => setActiveIndex(i)}
+                className={`group flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all duration-300 ${
+                  isLead ? "order-first sm:order-none" : ""
+                } ${
+                  isSelected
+                    ? "-translate-y-1 border-primary bg-card shadow-md shadow-brand-900/10 ring-2 ring-primary/20"
+                    : "border-border bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-sm"
+                }`}
+              >
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
+                  <Image
+                    src={item.photoUrl}
+                    alt={item.photoAlt}
+                    fill
+                    sizes="56px"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-110"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    {item.name}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {isLead ? "Lead Surgeon" : item.specialization}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <dialog
