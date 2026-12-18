@@ -3,12 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
   BadgeCheck,
   Clock,
   Maximize2,
-  UserRound,
   X,
 } from "lucide-react";
 import type { Doctor } from "@/data/doctor";
@@ -23,11 +20,8 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
   const doctor = doctors[activeIndex] ?? doctors[0];
   const [showHours, setShowHours] = useState(false);
   const hoursDialogRef = useRef<HTMLDialogElement>(null);
-  const [showBio, setShowBio] = useState(false);
-  const bioDialogRef = useRef<HTMLDialogElement>(null);
   const [showPhoto, setShowPhoto] = useState(false);
   const photoDialogRef = useRef<HTMLDialogElement>(null);
-  const [hoursBackToBio, setHoursBackToBio] = useState(false);
 
   useEffect(() => {
     const dialog = hoursDialogRef.current;
@@ -37,13 +31,6 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
   }, [showHours]);
 
   useEffect(() => {
-    const dialog = bioDialogRef.current;
-    if (!dialog) return;
-    if (showBio && !dialog.open) dialog.showModal();
-    else if (!showBio && dialog.open) dialog.close();
-  }, [showBio]);
-
-  useEffect(() => {
     const dialog = photoDialogRef.current;
     if (!dialog) return;
     if (showPhoto && !dialog.open) dialog.showModal();
@@ -51,13 +38,13 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
   }, [showPhoto]);
 
   useEffect(() => {
-    if (!showHours && !showBio && !showPhoto) return;
+    if (!showHours && !showPhoto) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = originalOverflow;
     };
-  }, [showHours, showBio, showPhoto]);
+  }, [showHours, showPhoto]);
 
   const dockGridClass =
     doctors.length <= 3
@@ -151,22 +138,11 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                   <BookButton />
                   <button
                     type="button"
-                    onClick={() => {
-                      setHoursBackToBio(false);
-                      setShowHours(true);
-                    }}
+                    onClick={() => setShowHours(true)}
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-all hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-sm"
                   >
                     <Clock className="h-4 w-4" aria-hidden="true" />
                     Working Hours
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowBio(true)}
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-accent transition-colors hover:bg-muted"
-                  >
-                    Full Profile
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -219,75 +195,6 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
           })}
         </div>
       </div>
-
-      <dialog
-        ref={bioDialogRef}
-        onClose={() => setShowBio(false)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setShowBio(false);
-        }}
-        aria-labelledby="doctor-bio-title"
-        className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-3xl border border-border bg-card p-6 text-foreground shadow-xl sm:p-8 backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-accent">
-              <UserRound className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2
-                id="doctor-bio-title"
-                className="text-lg font-semibold tracking-tight text-foreground"
-              >
-                {doctor.name}
-              </h2>
-              <p className="text-sm text-muted-foreground">{doctor.specialization}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowBio(false)}
-            aria-label="Close doctor bio"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-          {doctor.bio}
-        </p>
-
-        <dl className="mt-6 divide-y divide-border border-y border-border">
-          <div className="flex items-center justify-between gap-4 py-3">
-            <dt className="text-sm font-medium text-foreground">Qualification</dt>
-            <dd className="text-sm text-muted-foreground">{doctor.qualification}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-4 py-3">
-            <dt className="text-sm font-medium text-foreground">Experience</dt>
-            <dd className="text-sm text-muted-foreground">{doctor.experience}</dd>
-          </div>
-        </dl>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => {
-              setShowBio(false);
-              setHoursBackToBio(true);
-              setShowHours(true);
-            }}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-6 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent sm:flex-1"
-          >
-            <Clock className="h-4 w-4" aria-hidden="true" />
-            Working Hours
-          </button>
-          <BookButton
-            className="w-full sm:flex-1"
-            onClick={() => setShowBio(false)}
-          />
-        </div>
-      </dialog>
 
       <dialog
         ref={photoDialogRef}
@@ -355,29 +262,14 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
               <p className="text-sm text-muted-foreground">{doctor.name}</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {hoursBackToBio && (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowHours(false);
-                  setShowBio(true);
-                }}
-                aria-label="Back to doctor bio"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowHours(false)}
-              aria-label="Close working hours"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowHours(false)}
+            aria-label="Close working hours"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
 
         <dl className="mt-6 divide-y divide-border border-y border-border">
