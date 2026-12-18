@@ -215,7 +215,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
               </div>
 
               {doctors.length > 1 && (
-                <div className="absolute bottom-4 right-4 flex gap-2 rounded-full bg-background/80 p-1.5 shadow-lg shadow-ink-950/10 backdrop-blur">
+                <div className="absolute bottom-4 right-4 flex gap-1 rounded-full bg-background/85 px-2 py-1 shadow-lg shadow-ink-950/10 backdrop-blur">
                   {doctors.map((item, i) => (
                     <button
                       key={item.photoUrl}
@@ -223,12 +223,16 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                       onClick={() => setIndex(i)}
                       aria-label={`Go to doctor ${i + 1}`}
                       aria-current={i === index}
-                      className={`h-2 rounded-full transition-all duration-300 ${
-                        i === index
-                          ? "w-5 bg-accent"
-                          : "w-2 bg-muted-foreground/40 hover:bg-muted-foreground/70"
-                      }`}
-                    />
+                      className="group/dot inline-flex h-7 min-w-7 items-center justify-center rounded-full"
+                    >
+                      <span
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          i === index
+                            ? "w-5 bg-accent"
+                            : "w-2 bg-muted-foreground/40 group-hover/dot:bg-muted-foreground/70"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               )}
@@ -343,7 +347,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
             type="button"
             onClick={() => setShowBio(false)}
             aria-label="Close doctor bio"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -419,7 +423,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
             type="button"
             onClick={() => setShowPhoto(false)}
             aria-label="Close photo"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -459,7 +463,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
                   setShowBio(true);
                 }}
                 aria-label="Back to doctor bio"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -468,7 +472,7 @@ export default function DoctorCarousel({ doctors }: { doctors: Doctor[] }) {
               type="button"
               onClick={() => setShowHours(false)}
               aria-label="Close working hours"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>

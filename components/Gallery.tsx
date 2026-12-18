@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -217,7 +217,7 @@ function GalleryGrid({
             onClick={() => goTo(current - 1)}
             disabled={current === 0}
             aria-label="Previous page"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-all hover:border-accent hover:text-accent hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-all hover:border-accent hover:text-accent hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -229,7 +229,7 @@ function GalleryGrid({
               onClick={() => goTo(i)}
               aria-current={i === current ? "page" : undefined}
               aria-label={`Go to page ${i + 1}`}
-              className={`h-10 w-10 rounded-full text-sm font-medium transition-all ${
+              className={`h-11 w-11 rounded-full text-sm font-medium transition-all ${
                 i === current
                   ? "bg-primary text-primary-foreground"
                   : "border border-border bg-card text-foreground hover:border-accent hover:text-accent hover:shadow-sm"
@@ -244,7 +244,7 @@ function GalleryGrid({
             onClick={() => goTo(current + 1)}
             disabled={current === pageCount - 1}
             aria-label="Next page"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-all hover:border-accent hover:text-accent hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-all hover:border-accent hover:text-accent hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -328,35 +328,45 @@ function GalleryLightbox({
   onIndexChange: (next: number) => void;
 }) {
   const current = images[index];
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      if (dialog.open) dialog.close();
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") {
+        e.preventDefault();
         onIndexChange((index - 1 + images.length) % images.length);
-      }
-      if (e.key === "ArrowRight") {
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
         onIndexChange((index + 1) % images.length);
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [index, images.length, onClose, onIndexChange]);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [index, images.length, onIndexChange]);
 
   if (!current) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       aria-label="Photo lightbox"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/90 p-4 backdrop-blur-md transition-opacity duration-300"
-      onClick={onClose}
+      className="fixed inset-0 m-auto flex max-h-none max-w-none h-dvh w-screen items-center justify-center bg-transparent p-4 backdrop:bg-ink-950/90 backdrop:backdrop-blur-md"
     >
       <button
         type="button"
@@ -420,7 +430,7 @@ function GalleryLightbox({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

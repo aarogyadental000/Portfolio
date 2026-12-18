@@ -48,7 +48,7 @@ export default function Hero() {
         className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-brand-100/60 blur-3xl dark:bg-brand-400/10"
       />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-20 pt-28 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pb-28 lg:pt-40">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pb-28 lg:pt-40">
         <div className="max-w-xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-background px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent shadow-sm max-[430px]:text-[10px] max-[430px]:px-3">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-500" />
@@ -59,13 +59,13 @@ export default function Hero() {
             Expert dental care.{" "}
             <ShinyText
               text="Big Muskan energy."
-              color="#0284c7"
-              shineColor="#7dd3fc"
+              color="#0369a1"
+              shineColor="#38bdf8"
               speed={4}
             />
           </h1>
 
-          <p className="mt-6 text-lg leading-relaxed text-muted-foreground [@media(max-width:400px)_and_(max-height:700px)]:hidden">
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
             From implants and braces to everyday checkups - gentle, honest
             care that keeps Kathmandu grinning.
           </p>

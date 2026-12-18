@@ -20,7 +20,7 @@ export default function ShinyText({
   return (
     <span
       aria-hidden={disabled}
-      className={`inline-block ${disabled ? "" : "animate-shine"} ${pauseOnHover ? "hover:[animation-play-state:paused]" : ""} ${className}`}
+      className={`shiny-text inline-block ${disabled ? "" : "animate-shine"} ${pauseOnHover ? "hover:[animation-play-state:paused]" : ""} ${className}`}
       style={{
         backgroundImage: `linear-gradient(110deg, ${color} 40%, ${shineColor} 50%, ${color} 60%)`,
         backgroundSize: "200% auto",

@@ -72,7 +72,7 @@ function Slideshow({ slides }: { slides: HeroSlide[] }) {
         })}
       </button>
 
-      <div className="absolute bottom-5 right-5 flex gap-2">
+      <div className="absolute bottom-4 right-4 flex gap-1">
         {slides.map((slide, i) => (
           <button
             key={slide.src}
@@ -80,10 +80,16 @@ function Slideshow({ slides }: { slides: HeroSlide[] }) {
             onClick={() => advance(i)}
             aria-label={`Go to photo ${i + 1}`}
             aria-current={i === index}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              i === index ? "w-5 bg-white" : "w-2 bg-white/60 hover:bg-white/80"
-            }`}
-          />
+            className="group/dot inline-flex h-8 min-w-8 items-center justify-center rounded-full"
+          >
+            <span
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === index
+                  ? "w-5 bg-white"
+                  : "w-2 bg-white/60 group-hover/dot:bg-white/90"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

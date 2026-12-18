@@ -144,7 +144,7 @@
   --muted: #eaf3f7;
   --muted-foreground: #3c5872;
 
-  --accent: #0284c7;
+  --accent: #0369a1;
   --accent-foreground: #ffffff;
 
   --border: #e6edf2;
@@ -225,5 +225,13 @@
   .reveal {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .shiny-text {
+    background-image: none !important;
+    -webkit-text-fill-color: CanvasText !important;
+    color: CanvasText !important;
   }
 }

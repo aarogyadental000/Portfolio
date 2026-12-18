@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, MapPin } from "lucide-react";
@@ -44,10 +44,12 @@ const sectionTitles: Record<string, string> = {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { branch } = useBranch();
+  const { branch, branches, select } = useBranch();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -94,14 +96,21 @@ export default function Navbar() {
   }, [active, pathname]);
 
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = open ? "hidden" : "";
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>("a, button");
+    firstLink?.focus();
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = originalOverflow;
     };
   }, [open]);
 
@@ -156,6 +165,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
@@ -170,14 +180,35 @@ export default function Navbar() {
 
       {open && (
         <div
+          ref={mobileMenuRef}
           id="mobile-menu"
           className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background lg:hidden"
         >
-          <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-700 dark:bg-brand-900/30 dark:text-brand-200">
-              <MapPin className="h-3 w-3" aria-hidden="true" />
-              {branch.shortName}
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-3 sm:px-6">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              Branch:
             </span>
+            <div className="inline-flex rounded-full border border-border bg-secondary p-0.5" role="group" aria-label="Select clinic branch">
+              {branches.map((item) => {
+                const isSelected = item.slug === branch.slug;
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() => select(item.slug)}
+                    aria-pressed={isSelected}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      isSelected
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {item.shortName}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <ul className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
             {navItems.map((item) => {

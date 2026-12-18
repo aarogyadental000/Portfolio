@@ -10,15 +10,21 @@ import {
 import {
   AlertCircle,
   CheckCircle2,
+  Loader2,
+  MapPin,
   Send,
 } from "lucide-react";
 import { getServiceBySlug, services } from "@/data/services";
 import { useBranch } from "./BranchProvider";
 
 type Status = "idle" | "submitting" | "success" | "error";
+type FieldErrors = Partial<Record<"name" | "phone" | "service" | "date" | "message", string>>;
 
 const inputClasses =
   "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground transition-all placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/30";
+
+const inputErrorClasses =
+  "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-400";
 
 const labelClasses =
   "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground";
@@ -31,16 +37,53 @@ const initialForm = {
   message: "",
 };
 
+function validateClientForm(
+  form: typeof initialForm,
+  minDate?: string,
+): FieldErrors {
+  const errors: FieldErrors = {};
+  const name = form.name.trim();
+  if (name.length < 2) {
+    errors.name = "Please enter your full name (at least 2 characters).";
+  } else if (name.length > 100) {
+    errors.name = "Name must be 100 characters or fewer.";
+  }
+
+  const phone = form.phone.trim();
+  const digits = phone.replace(/\D/g, "");
+  if (!/^[+()\-\s\d]{7,20}$/.test(phone) || digits.length < 7 || digits.length > 15) {
+    errors.phone = "Enter a valid phone number (7–15 digits).";
+  }
+
+  if (!form.service.trim()) {
+    errors.service = "Please choose a service.";
+  }
+
+  if (!form.date) {
+    errors.date = "Please pick a preferred date.";
+  } else if (minDate && form.date < minDate) {
+    errors.date = "Please choose today or an upcoming date.";
+  }
+
+  if (form.message.length > 2000) {
+    errors.message = "Message must be 2000 characters or fewer.";
+  }
+  return errors;
+}
+
 export default function ContactForm() {
-  const { branch } = useBranch();
+  const { branch, branches, select } = useBranch();
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [form, setForm] = useState(initialForm);
   const [highlighted, setHighlighted] = useState(false);
   const [minDate, setMinDate] = useState<string | undefined>(undefined);
   const highlightTimer = useRef<number | undefined>(undefined);
+  const formStartedAtRef = useRef<number>(0);
 
   useEffect(() => {
+    formStartedAtRef.current = Date.now();
     const now = new Date();
     const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const minTimer = window.setTimeout(() => setMinDate(localDate), 0);
@@ -74,11 +117,31 @@ export default function ContactForm() {
   ) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+    if (name in fieldErrors) {
+      setFieldErrors((current) => {
+        const next = { ...current };
+        delete next[name as keyof FieldErrors];
+        return next;
+      });
+    }
+    if (status === "error" || status === "success") {
+      setStatus("idle");
+      setErrorMessage(null);
+    }
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (status === "submitting") return;
+
+    const errors = validateClientForm(form, minDate);
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setStatus("idle");
+      return;
+    }
+    setFieldErrors({});
+    setErrorMessage(null);
 
     const botcheck = event.currentTarget.querySelector<HTMLInputElement>(
       'input[name="botcheck"]',
@@ -99,6 +162,7 @@ export default function ContactForm() {
           date: form.date,
           message: form.message,
           botcheck: botcheck?.checked ?? false,
+          formStartedAt: formStartedAtRef.current,
         }),
       });
 
@@ -121,21 +185,55 @@ export default function ContactForm() {
 
   return (
     <div className="h-full rounded-3xl border border-border bg-card p-7 shadow-sm sm:p-8">
-      <h3 className="text-xl font-semibold tracking-tight text-foreground">
-        Book an Appointment
-      </h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        Send us your details and we will get back to you to confirm your visit.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-xl font-semibold tracking-tight text-foreground">
+            Book an Appointment
+          </h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Send us your details and we will get back to you to confirm your visit.
+          </p>
+        </div>
+        <div
+          className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary p-1"
+          role="group"
+          aria-label="Appointment branch"
+        >
+          <MapPin className="ml-1.5 h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          {branches.map((item) => {
+            const isSelected = item.slug === branch.slug;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                onClick={() => select(item.slug)}
+                aria-pressed={isSelected}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  isSelected
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.shortName}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={status === "submitting"}
+        className="relative mt-6 space-y-4"
+      >
         <input
           type="checkbox"
           name="botcheck"
           tabIndex={-1}
           autoComplete="off"
           aria-hidden="true"
-          className="hidden"
+          className="pointer-events-none absolute -left-[9999px] h-px w-px opacity-0"
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
@@ -151,8 +249,15 @@ export default function ContactForm() {
               placeholder="Your name"
               value={form.name}
               onChange={handleChange}
-              className={inputClasses}
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "cf-name-error" : undefined}
+              className={`${inputClasses} ${fieldErrors.name ? inputErrorClasses : ""}`}
             />
+            {fieldErrors.name && (
+              <p id="cf-name-error" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="cf-phone" className={labelClasses}>
@@ -167,8 +272,15 @@ export default function ContactForm() {
               placeholder="98XXXXXXXX"
               value={form.phone}
               onChange={handleChange}
-              className={inputClasses}
+              aria-invalid={Boolean(fieldErrors.phone)}
+              aria-describedby={fieldErrors.phone ? "cf-phone-error" : undefined}
+              className={`${inputClasses} ${fieldErrors.phone ? inputErrorClasses : ""}`}
             />
+            {fieldErrors.phone && (
+              <p id="cf-phone-error" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                {fieldErrors.phone}
+              </p>
+            )}
           </div>
         </div>
 
@@ -183,9 +295,11 @@ export default function ContactForm() {
               value={form.service}
               onChange={handleChange}
               required
+              aria-invalid={Boolean(fieldErrors.service)}
+              aria-describedby={fieldErrors.service ? "cf-service-error" : undefined}
               className={`${inputClasses} ${
                 highlighted ? "animate-field-pulse border-accent" : ""
-              }`}
+              } ${fieldErrors.service ? inputErrorClasses : ""}`}
             >
               <option value="">Choose a service</option>
               {services.map((service) => (
@@ -194,6 +308,11 @@ export default function ContactForm() {
                 </option>
               ))}
             </select>
+            {fieldErrors.service && (
+              <p id="cf-service-error" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                {fieldErrors.service}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="cf-date" className={labelClasses}>
@@ -207,8 +326,15 @@ export default function ContactForm() {
               min={minDate}
               value={form.date}
               onChange={handleChange}
-              className={inputClasses}
+              aria-invalid={Boolean(fieldErrors.date)}
+              aria-describedby={fieldErrors.date ? "cf-date-error" : undefined}
+              className={`${inputClasses} ${fieldErrors.date ? inputErrorClasses : ""}`}
             />
+            {fieldErrors.date && (
+              <p id="cf-date-error" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                {fieldErrors.date}
+              </p>
+            )}
           </div>
         </div>
 
@@ -223,8 +349,15 @@ export default function ContactForm() {
             placeholder="Tell us briefly what you need help with."
             value={form.message}
             onChange={handleChange}
-            className={inputClasses}
+            aria-invalid={Boolean(fieldErrors.message)}
+            aria-describedby={fieldErrors.message ? "cf-message-error" : undefined}
+            className={`${inputClasses} ${fieldErrors.message ? inputErrorClasses : ""}`}
           />
+          {fieldErrors.message && (
+            <p id="cf-message-error" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+              {fieldErrors.message}
+            </p>
+          )}
         </div>
 
         {status === "error" && (
@@ -253,8 +386,17 @@ export default function ContactForm() {
           disabled={status === "submitting"}
           className="flex w-full mx-auto items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-sm shadow-brand-900/10 transition-all hover:bg-primary/90 hover:shadow-md hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 active:translate-y-0"
         >
-          <Send className="h-4 w-4" aria-hidden="true" />
-          {status === "submitting" ? "Sending…" : "Send request"}
+          {status === "submitting" ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Sending…
+            </>
+          ) : (
+            <>
+              <Send className="h-4 w-4" aria-hidden="true" />
+              Send request
+            </>
+          )}
         </button>
       </form>
     </div>

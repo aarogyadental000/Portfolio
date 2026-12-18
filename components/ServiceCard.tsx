@@ -24,19 +24,13 @@ export default function ServiceCard({ title }: { title: string }) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-ink-950/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        />
-
-        <Link
-          href={`/services/${service.slug}`}
-          aria-label={`Learn more about ${service.title}`}
-          className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink-950/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         >
           <span className="inline-flex translate-y-2 items-center gap-2 rounded-full bg-background/95 px-5 py-2.5 text-sm font-medium text-foreground shadow-lg backdrop-blur transition-transform duration-300 group-hover:translate-y-0">
             Learn More
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4" />
           </span>
-        </Link>
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-7">
@@ -47,7 +41,7 @@ export default function ServiceCard({ title }: { title: string }) {
           <h3 className="text-lg font-semibold tracking-tight text-foreground">
             <Link
               href={`/services/${service.slug}`}
-              className="transition-colors hover:text-accent"
+              className="transition-colors hover:text-accent after:absolute after:inset-0 after:z-10"
             >
               {service.title}
             </Link>
@@ -57,14 +51,13 @@ export default function ServiceCard({ title }: { title: string }) {
           {service.description}
         </p>
         <div className="mt-4 pt-1">
-          <Link
-            href={`/services/${service.slug}`}
+          <span
+            aria-hidden="true"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-all group-hover:underline"
-            aria-label={`Learn more about ${service.title}`}
           >
             Learn more
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
-          </Link>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </span>
         </div>
       </div>
     </article>
