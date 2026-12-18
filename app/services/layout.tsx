@@ -23,6 +23,13 @@ export const metadata: Metadata = {
     siteName: clinicInfo.name,
     images: [ogImage],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: `Dental Services | ${clinicInfo.shortName}`,
+    description:
+      "Checkups, fillings, crowns, root canal treatment, braces, whitening and oral surgery — complete dental care in Kathmandu.",
+    images: [ogImage.url],
+  },
 };
 
 export default function ServicesLayout({ children }: { children: ReactNode }) {

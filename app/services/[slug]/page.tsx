@@ -50,6 +50,12 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${service.title} | ${clinicInfo.shortName}`,
+      description: service.description,
+      images: [service.image],
+    },
   };
 }
 
@@ -62,9 +68,61 @@ export default async function ServicePage({
 
   const Icon = service.icon;
   const otherServices = services.filter((item) => item.slug !== service.slug);
+  const serviceUrl = `${siteUrl}/services/${service.slug}`;
+
+  const serviceStructuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Services",
+            item: `${siteUrl}/services`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: service.title,
+            item: serviceUrl,
+          },
+        ],
+      },
+      {
+        "@type": "Service",
+        name: service.title,
+        description: service.description,
+        url: serviceUrl,
+        image: `${siteUrl}${service.image}`,
+        provider: {
+          "@type": "Dentist",
+          name: clinicInfo.name,
+          url: siteUrl,
+        },
+        areaServed: {
+          "@type": "City",
+          name: clinicInfo.city,
+        },
+      },
+    ],
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(serviceStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <section className="relative overflow-hidden bg-secondary pb-16 pt-28 lg:pb-20 lg:pt-40">
         <div
           aria-hidden="true"

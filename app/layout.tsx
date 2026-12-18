@@ -128,7 +128,8 @@ function buildBranchDentist(branch: Branch) {
 
   return {
     "@type": "Dentist",
-    name: clinicInfo.name,
+    "@id": `${siteUrl}/#${branch.slug}`,
+    name: `${clinicInfo.name} — ${branch.shortName}`,
     image: `${siteUrl}/images/clinic-bright.webp`,
     url: siteUrl,
     telephone: branch.phone,
@@ -143,6 +144,10 @@ function buildBranchDentist(branch: Branch) {
       "@type": "GeoCoordinates",
       latitude: branch.geo.latitude,
       longitude: branch.geo.longitude,
+    },
+    areaServed: {
+      "@type": "City",
+      name: branch.city,
     },
     // priceRange is omitted until the clinic's real price range is known.
     ...(socialProfiles.length > 0 ? { sameAs: socialProfiles } : {}),
